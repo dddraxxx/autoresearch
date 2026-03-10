@@ -673,23 +673,23 @@ if not is_master:
     exit(0)
 
 raw_model.eval()
-    with autocast_ctx:
-        val_bpb = evaluate_bpb(raw_model, tokenizer, DEVICE_BATCH_SIZE)
+with autocast_ctx:
+    val_bpb = evaluate_bpb(raw_model, tokenizer, DEVICE_BATCH_SIZE)
 
-    # Final summary
-    t_end = time.time()
-    startup_time = t_start_training - t_start
-    steady_state_mfu = 100 * num_flops_per_token * TOTAL_BATCH_SIZE * (step - 10) / total_training_time / (A100_BF16_PEAK_FLOPS * world_size) if total_training_time > 0 else 0
-    peak_vram_mb = torch.cuda.max_memory_allocated() / 1024 / 1024
+# Final summary
+t_end = time.time()
+startup_time = t_start_training - t_start
+steady_state_mfu = 100 * num_flops_per_token * TOTAL_BATCH_SIZE * (step - 10) / total_training_time / (A100_BF16_PEAK_FLOPS * world_size) if total_training_time > 0 else 0
+peak_vram_mb = torch.cuda.max_memory_allocated() / 1024 / 1024
 
-    print("---")
-    print(f"val_bpb:          {val_bpb:.6f}")
-    print(f"training_seconds: {total_training_time:.1f}")
-    print(f"total_seconds:    {t_end - t_start:.1f}")
-    print(f"peak_vram_mb:     {peak_vram_mb:.1f}")
-    print(f"mfu_percent:      {steady_state_mfu:.2f}")
-    print(f"total_tokens_M:   {total_tokens / 1e6:.1f}")
-    print(f"num_steps:        {step}")
-    print(f"num_params_M:     {num_params / 1e6:.1f}")
-    print(f"depth:            {DEPTH}")
-    print(f"world_size:       {world_size}")
+print("---")
+print(f"val_bpb:          {val_bpb:.6f}")
+print(f"training_seconds: {total_training_time:.1f}")
+print(f"total_seconds:    {t_end - t_start:.1f}")
+print(f"peak_vram_mb:     {peak_vram_mb:.1f}")
+print(f"mfu_percent:      {steady_state_mfu:.2f}")
+print(f"total_tokens_M:   {total_tokens / 1e6:.1f}")
+print(f"num_steps:        {step}")
+print(f"num_params_M:     {num_params / 1e6:.1f}")
+print(f"depth:            {DEPTH}")
+print(f"world_size:       {world_size}")
