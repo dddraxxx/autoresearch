@@ -656,14 +656,23 @@ if is_master:
 
 total_tokens = step * TOTAL_BATCH_SIZE
 
-# Final eval (master only, unwrap DDP)
-raw_model = model.module if world_size > 1 else model
-# For compiled model, need to get the underlying module
+# Synchronize all ranks, unwrap DDP, destroy process group before eval
+raw_model = model
+if world_size > 1:
+    dist.barrier()
+    # Get the underlying module from DDP(compile(model))
+    if hasattr(model, 'module'):
+        raw_model = model.module
+    dist.destroy_process_group()
+# Unwrap torch.compile
 if hasattr(raw_model, '_orig_mod'):
     raw_model = raw_model._orig_mod
 
+# Only master runs eval; non-master ranks exit
+if not is_master:
+    exit(0)
+
 raw_model.eval()
-if is_master:
     with autocast_ctx:
         val_bpb = evaluate_bpb(raw_model, tokenizer, DEVICE_BATCH_SIZE)
 
@@ -684,7 +693,3 @@ if is_master:
     print(f"num_params_M:     {num_params / 1e6:.1f}")
     print(f"depth:            {DEPTH}")
     print(f"world_size:       {world_size}")
-
-# Cleanup
-if world_size > 1:
-    dist.destroy_process_group()
