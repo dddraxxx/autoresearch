@@ -646,9 +646,16 @@ while True:
 
     step += 1
 
-    # Time's up — but only stop after warmup steps so we don't count compilation
-    if step > 10 and total_training_time >= TIME_BUDGET:
-        break
+    # Time's up — broadcast stop decision from rank 0 so all ranks stop together
+    if world_size > 1:
+        should_stop = torch.tensor([1 if (step > 10 and total_training_time >= TIME_BUDGET) else 0],
+                                   dtype=torch.int32, device=device)
+        dist.broadcast(should_stop, src=0)
+        if should_stop.item():
+            break
+    else:
+        if step > 10 and total_training_time >= TIME_BUDGET:
+            break
 
 if is_master:
     print()  # newline after \r training log
