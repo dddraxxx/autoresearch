@@ -528,7 +528,7 @@ assert tokens_per_step_per_gpu % tokens_per_fwdbwd == 0, \
     f"TOTAL_BATCH_SIZE / world_size ({tokens_per_step_per_gpu}) must be divisible by DEVICE_BATCH_SIZE * MAX_SEQ_LEN ({tokens_per_fwdbwd})"
 grad_accum_steps = tokens_per_step_per_gpu // tokens_per_fwdbwd
 
-# Setup optimizer BEFORE DDP wrapping (optimizer needs raw params)
+# Setup optimizer BEFORE compile/DDP wrapping (optimizer needs raw params)
 optimizer = model.setup_optimizer(
     unembedding_lr=UNEMBEDDING_LR,
     embedding_lr=EMBEDDING_LR,
@@ -538,11 +538,10 @@ optimizer = model.setup_optimizer(
     weight_decay=WEIGHT_DECAY,
 )
 
-# Wrap with DDP
+# Compile first, then wrap with DDP
+model = torch.compile(model, dynamic=False)
 if world_size > 1:
     model = DDP(model, device_ids=[local_rank], gradient_as_bucket_view=True)
-
-model = torch.compile(model, dynamic=False)
 
 # Each rank gets its own dataloader (different data via buffer randomness)
 train_loader = make_dataloader(tokenizer, DEVICE_BATCH_SIZE, MAX_SEQ_LEN, "train")
@@ -656,21 +655,21 @@ if is_master:
 
 total_tokens = step * TOTAL_BATCH_SIZE
 
-# Synchronize all ranks, unwrap DDP, destroy process group before eval
+# Unwrap DDP -> compiled model -> raw model
+# Structure is DDP(compile(raw_model))
 raw_model = model
 if world_size > 1:
     dist.barrier()
-    # Get the underlying module from DDP(compile(model))
-    if hasattr(model, 'module'):
-        raw_model = model.module
+    raw_model = model.module  # unwrap DDP -> compiled model
     dist.destroy_process_group()
-# Unwrap torch.compile
-if hasattr(raw_model, '_orig_mod'):
-    raw_model = raw_model._orig_mod
 
 # Only master runs eval; non-master ranks exit
 if not is_master:
     exit(0)
+
+# Unwrap torch.compile for eval
+if hasattr(raw_model, '_orig_mod'):
+    raw_model = raw_model._orig_mod
 
 raw_model.eval()
 with autocast_ctx:
