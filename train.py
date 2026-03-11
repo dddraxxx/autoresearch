@@ -137,11 +137,10 @@ class Block(nn.Module):
         super().__init__()
         self.attn = CausalSelfAttention(config, layer_idx)
         self.mlp = MLP(config)
-        self.resid_scale = config.n_layer ** -0.5
 
     def forward(self, x, ve, cos_sin, window_size):
-        x = x + self.resid_scale * self.attn(norm(x), ve, cos_sin, window_size)
-        x = x + self.resid_scale * self.mlp(norm(x))
+        x = x + self.attn(norm(x), ve, cos_sin, window_size)
+        x = x + self.mlp(norm(x))
         return x
 
 
