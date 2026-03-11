@@ -219,12 +219,25 @@ class GPT(nn.Module):
         pattern = config.window_pattern.upper()
         assert all(c in "SL" for c in pattern)
         long_window = config.sequence_len
-        short_window = long_window // 16
-        char_to_window = {"L": (long_window, 0), "S": (short_window, 0)}
+        # Short layers get progressively larger windows
+        short_layers = [i for i in range(config.n_layer) if pattern[i % len(pattern)] == "S"]
+        n_short = len(short_layers)
         window_sizes = []
+        short_idx = 0
         for layer_idx in range(config.n_layer):
             char = pattern[layer_idx % len(pattern)]
-            window_sizes.append(char_to_window[char])
+            if char == "L":
+                window_sizes.append((long_window, 0))
+            else:
+                # Pyramid: from seq_len/32 to seq_len/8 across short layers
+                if n_short > 1:
+                    frac = short_idx / (n_short - 1)
+                else:
+                    frac = 0.5
+                divisor = 32 * (8/32) ** frac  # from /32 to /8
+                sw = max(64, int(long_window / divisor))
+                window_sizes.append((sw, 0))
+                short_idx += 1
         window_sizes[-1] = (long_window, 0)
         return window_sizes
 
