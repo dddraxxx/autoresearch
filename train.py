@@ -137,14 +137,10 @@ class Block(nn.Module):
         super().__init__()
         self.attn = CausalSelfAttention(config, layer_idx)
         self.mlp = MLP(config)
-        self.drop_prob = 0.1
 
     def forward(self, x, ve, cos_sin, window_size):
-        if self.training and self.drop_prob > 0 and torch.rand(1).item() < self.drop_prob:
-            return x  # skip this block
-        scale = 1.0 / (1.0 - self.drop_prob) if self.training and self.drop_prob > 0 else 1.0
-        x = x + scale * self.attn(norm(x), ve, cos_sin, window_size)
-        x = x + scale * self.mlp(norm(x))
+        x = x + self.attn(norm(x), ve, cos_sin, window_size)
+        x = x + self.mlp(norm(x))
         return x
 
 
