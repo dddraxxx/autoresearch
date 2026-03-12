@@ -604,10 +604,6 @@ while True:
         if group['kind'] == 'muon':
             group["momentum"] = muon_momentum
             group["weight_decay"] = muon_weight_decay
-        elif group['kind'] == 'adamw' and group.get('weight_decay', 0) > 0:
-            # Schedule AdamW WD: ramp up from base to 3x base during cooldown
-            base_wd = 0.003
-            group["weight_decay"] = base_wd * (1 + 2 * progress)
     optimizer.step()
     model.zero_grad(set_to_none=True)
 
