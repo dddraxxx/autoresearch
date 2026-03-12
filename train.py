@@ -554,6 +554,8 @@ if is_master:
 
 # Schedules (all based on progress = training_time / TIME_BUDGET)
 
+import math as _math
+
 def get_lr_multiplier(progress):
     if progress < WARMUP_RATIO:
         return progress / WARMUP_RATIO if WARMUP_RATIO > 0 else 1.0
@@ -561,7 +563,9 @@ def get_lr_multiplier(progress):
         return 1.0
     else:
         cooldown = (1.0 - progress) / WARMDOWN_RATIO
-        return cooldown * 1.0 + (1 - cooldown) * FINAL_LR_FRAC
+        # Cosine schedule during warmdown
+        cosine_val = 0.5 * (1 + _math.cos(_math.pi * (1 - cooldown)))
+        return cosine_val * (1.0 - FINAL_LR_FRAC) + FINAL_LR_FRAC
 
 def get_muon_momentum(step):
     frac = min(step / 300, 1)
