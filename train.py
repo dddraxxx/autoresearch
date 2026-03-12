@@ -479,8 +479,8 @@ DEVICE_BATCH_SIZE = 64   # per-device batch size (reduce if OOM)
 # ---------------------------------------------------------------------------
 
 t_start = time.time()
-torch.manual_seed(137)
-torch.cuda.manual_seed(137)
+torch.manual_seed(42)
+torch.cuda.manual_seed(42)
 torch.set_float32_matmul_precision("high")
 device = torch.device("cuda", local_rank)
 autocast_ctx = torch.amp.autocast(device_type="cuda", dtype=torch.bfloat16)
