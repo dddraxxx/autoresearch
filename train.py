@@ -599,11 +599,15 @@ while True:
     lrm = get_lr_multiplier(progress)
     muon_momentum = get_muon_momentum(step)
     muon_weight_decay = get_weight_decay(progress)
+    # Muon LR decays at half rate (sqrt of progress)
+    muon_lrm = get_lr_multiplier(progress ** 0.5)
     for group in optimizer.param_groups:
-        group["lr"] = group["initial_lr"] * lrm
         if group['kind'] == 'muon':
+            group["lr"] = group["initial_lr"] * muon_lrm
             group["momentum"] = muon_momentum
             group["weight_decay"] = muon_weight_decay
+        else:
+            group["lr"] = group["initial_lr"] * lrm
     optimizer.step()
     model.zero_grad(set_to_none=True)
 
