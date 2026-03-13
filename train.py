@@ -374,7 +374,7 @@ def muon_step_fused(stacked_grads, stacked_params, momentum_buffer, second_momen
     lr = lr_t.to(g.dtype)
     wd = wd_t.to(g.dtype)
     mask = (g * stacked_params) >= 0
-    stacked_params.sub_(lr * g + wd * stacked_params * mask)
+    stacked_params.sub_(lr * g + lr * wd * stacked_params * mask)
 
 
 class MuonAdamW(torch.optim.Optimizer):
