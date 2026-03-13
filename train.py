@@ -115,7 +115,6 @@ class CausalSelfAttention(nn.Module):
 
         y = fa3.flash_attn_func(q, k, v, causal=True, window_size=window_size)
         y = y.contiguous().view(B, T, -1)
-        y = norm(y)
         y = self.c_proj(y)
         return y
 
