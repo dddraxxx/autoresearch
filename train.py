@@ -111,8 +111,6 @@ class CausalSelfAttention(nn.Module):
 
         cos, sin = cos_sin
         q, k = norm(q), norm(k)
-        q = q * (self.head_dim ** 0.25)  # scale for attention logit range
-        k = k * (self.head_dim ** 0.25)
         q, k = apply_rotary_emb(q, cos, sin), apply_rotary_emb(k, cos, sin)
 
         y = fa3.flash_attn_func(q, k, v, causal=True, window_size=window_size)
