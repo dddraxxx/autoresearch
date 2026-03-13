@@ -604,10 +604,6 @@ while True:
         if group['kind'] == 'muon':
             group["momentum"] = muon_momentum
             group["weight_decay"] = muon_weight_decay
-    # Gradient clipping for AdamW groups only
-    adamw_params = [p for g in optimizer.param_groups if g['kind'] == 'adamw' for p in g['params'] if p.grad is not None]
-    if adamw_params:
-        torch.nn.utils.clip_grad_norm_(adamw_params, 1.0)
     optimizer.step()
     model.zero_grad(set_to_none=True)
 
