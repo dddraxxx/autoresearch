@@ -456,7 +456,7 @@ class MuonAdamW(torch.optim.Optimizer):
 # Model architecture
 ASPECT_RATIO = 64       # model_dim = depth * ASPECT_RATIO
 HEAD_DIM = 128          # target head dimension for attention
-WINDOW_PATTERN = "SL"   # sliding window pattern: L=full, S=short context
+WINDOW_PATTERN = "SSL"  # sliding window pattern: L=full, S=short context
 
 # Optimization
 TOTAL_BATCH_SIZE = 2**20 # ~1M tokens per optimizer step (scaled up for 8 GPUs)
