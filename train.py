@@ -599,11 +599,16 @@ while True:
     lrm = get_lr_multiplier(progress)
     muon_momentum = get_muon_momentum(step)
     muon_weight_decay = get_weight_decay(progress)
+    # Muon-specific LR schedule with different final fraction
+    muon_cooldown = (1.0 - progress) / WARMDOWN_RATIO if progress >= 1.0 - WARMDOWN_RATIO else 1.0
+    muon_lrm = muon_cooldown * 1.0 + (1 - muon_cooldown) * 0.01 if WARMDOWN_RATIO > 0 else lrm
     for group in optimizer.param_groups:
-        group["lr"] = group["initial_lr"] * lrm
         if group['kind'] == 'muon':
+            group["lr"] = group["initial_lr"] * muon_lrm
             group["momentum"] = muon_momentum
             group["weight_decay"] = muon_weight_decay
+        else:
+            group["lr"] = group["initial_lr"] * lrm
     optimizer.step()
     model.zero_grad(set_to_none=True)
 
