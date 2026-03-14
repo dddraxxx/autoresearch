@@ -128,6 +128,7 @@ class MLP(nn.Module):
     def forward(self, x):
         x = self.c_fc(x)
         x = F.relu(x).square()
+        x = F.dropout(x, p=0.01, training=self.training)
         x = self.c_proj(x)
         return x
 
