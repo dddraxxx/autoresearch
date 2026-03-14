@@ -565,8 +565,6 @@ def get_lr_multiplier(progress):
 
 def get_muon_momentum(step):
     frac = min(step / 200, 1)
-    # Cosine schedule: faster initial ramp, slower finish
-    frac = 0.5 * (1 - math.cos(math.pi * frac))
     return (1 - frac) * 0.85 + frac * 0.92
 
 def get_weight_decay(progress):
