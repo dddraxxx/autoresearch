@@ -259,12 +259,7 @@ class GPT(nn.Module):
     def setup_optimizer(self, unembedding_lr=0.004, embedding_lr=0.2, matrix_lr=0.02,
                         weight_decay=0.0, adam_betas=(0.8, 0.95), scalar_lr=0.5):
         model_dim = self.config.n_embd
-        attn_params = []
-        mlp_params = []
-        for block in self.transformer.h:
-            attn_params.extend(list(block.attn.parameters()))
-            mlp_params.extend(list(block.mlp.parameters()))
-        matrix_params = attn_params + mlp_params
+        matrix_params = list(self.transformer.h.parameters())
         value_embeds_params = list(self.value_embeds.parameters())
         embedding_params = list(self.transformer.wte.parameters())
         lm_head_params = list(self.lm_head.parameters())
@@ -283,16 +278,10 @@ class GPT(nn.Module):
             dict(kind='adamw', params=resid_params, lr=scalar_lr * 0.006, betas=adam_betas, eps=1e-10, weight_decay=0.001),
             dict(kind='adamw', params=x0_params, lr=scalar_lr, betas=(0.85, 0.98), eps=1e-10, weight_decay=0.0),
         ]
-        for shape in sorted({p.shape for p in attn_params}):
-            group_params = [p for p in attn_params if p.shape == shape]
+        for shape in sorted({p.shape for p in matrix_params}):
+            group_params = [p for p in matrix_params if p.shape == shape]
             param_groups.append(dict(
                 kind='muon', params=group_params, lr=matrix_lr,
-                momentum=0.80, ns_steps=5, beta2=0.90, weight_decay=weight_decay,
-            ))
-        for shape in sorted({p.shape for p in mlp_params}):
-            group_params = [p for p in mlp_params if p.shape == shape]
-            param_groups.append(dict(
-                kind='muon', params=group_params, lr=matrix_lr * 0.8,
                 momentum=0.80, ns_steps=5, beta2=0.90, weight_decay=weight_decay,
             ))
         optimizer = MuonAdamW(param_groups)
