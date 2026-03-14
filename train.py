@@ -185,8 +185,7 @@ class GPT(nn.Module):
             torch.nn.init.uniform_(block.mlp.c_fc.weight, -s, s)
             torch.nn.init.zeros_(block.mlp.c_proj.weight)
         # Per-layer scalars
-        for i in range(self.config.n_layer):
-            self.resid_lambdas.data[i] = 1.0 - 0.02 * i  # 1.0, 0.98, ..., 0.86
+        self.resid_lambdas.fill_(1.0)
         self.x0_lambdas.fill_(0.1)
         # Value embeddings
         for ve in self.value_embeds.values():
