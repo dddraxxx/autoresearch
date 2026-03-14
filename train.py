@@ -600,10 +600,14 @@ while True:
     muon_momentum = get_muon_momentum(step)
     muon_weight_decay = get_weight_decay(progress)
     for group in optimizer.param_groups:
-        group["lr"] = group["initial_lr"] * lrm
         if group['kind'] == 'muon':
+            # Muon decays fully to 0
+            cooldown = max(0.0, (1.0 - progress) / WARMDOWN_RATIO) if WARMDOWN_RATIO > 0 else 1.0
+            group["lr"] = group["initial_lr"] * cooldown
             group["momentum"] = muon_momentum
             group["weight_decay"] = muon_weight_decay
+        else:
+            group["lr"] = group["initial_lr"] * lrm
     optimizer.step()
     model.zero_grad(set_to_none=True)
 
