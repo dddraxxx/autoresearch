@@ -539,7 +539,7 @@ optimizer = model.setup_optimizer(
 )
 
 # Compile first, then wrap with DDP
-model = torch.compile(model, dynamic=False, mode='reduce-overhead')
+model = torch.compile(model, dynamic=False)
 if world_size > 1:
     model = DDP(model, device_ids=[local_rank], gradient_as_bucket_view=True)
 
