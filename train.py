@@ -561,7 +561,7 @@ def get_lr_multiplier(progress):
         return 1.0
     else:
         cooldown = (1.0 - progress) / WARMDOWN_RATIO
-        return cooldown * 1.0 + (1 - cooldown) * FINAL_LR_FRAC
+        return FINAL_LR_FRAC + (1.0 - FINAL_LR_FRAC) * cooldown ** 1.5
 
 def get_muon_momentum(step):
     frac = min(step / 200, 1)
