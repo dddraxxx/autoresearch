@@ -563,15 +563,9 @@ def get_lr_multiplier(progress):
         cooldown = (1.0 - progress) / WARMDOWN_RATIO
         return cooldown * 1.0 + (1 - cooldown) * FINAL_LR_FRAC
 
-def get_muon_momentum(step, progress=0.0):
-    # Quick ramp in first 200 steps, then continue slowly increasing
+def get_muon_momentum(step):
     frac = min(step / 200, 1)
-    base = (1 - frac) * 0.85 + frac * 0.92
-    # Slowly increase from 0.92 to 0.95 over the rest of training
-    if step > 200:
-        extra = progress * (0.95 - 0.92)
-        return base + extra
-    return base
+    return (1 - frac) * 0.85 + frac * 0.92
 
 def get_weight_decay(progress):
     return WEIGHT_DECAY * (1 - progress)
@@ -603,7 +597,7 @@ while True:
     # Progress and schedules
     progress = min(total_training_time / TIME_BUDGET, 1.0)
     lrm = get_lr_multiplier(progress)
-    muon_momentum = get_muon_momentum(step, progress)
+    muon_momentum = get_muon_momentum(step)
     muon_weight_decay = get_weight_decay(progress)
     for group in optimizer.param_groups:
         group["lr"] = group["initial_lr"] * lrm
