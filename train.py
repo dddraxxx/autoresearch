@@ -178,9 +178,9 @@ class GPT(nn.Module):
         n_embd = self.config.n_embd
         s = 3**0.5 * n_embd**-0.5
         for block in self.transformer.h:
-            torch.nn.init.orthogonal_(block.attn.c_q.weight, gain=s * (n_embd ** 0.5))
-            torch.nn.init.orthogonal_(block.attn.c_k.weight, gain=s * (n_embd ** 0.5))
-            torch.nn.init.orthogonal_(block.attn.c_v.weight, gain=s * (n_embd ** 0.5))
+            torch.nn.init.uniform_(block.attn.c_q.weight, -s, s)
+            torch.nn.init.uniform_(block.attn.c_k.weight, -s, s)
+            torch.nn.init.uniform_(block.attn.c_v.weight, -s, s)
             torch.nn.init.zeros_(block.attn.c_proj.weight)
             torch.nn.init.uniform_(block.mlp.c_fc.weight, -s, s)
             torch.nn.init.zeros_(block.mlp.c_proj.weight)
