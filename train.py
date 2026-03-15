@@ -287,8 +287,6 @@ class GPT(nn.Module):
         optimizer = MuonAdamW(param_groups)
         for group in optimizer.param_groups:
             group["initial_lr"] = group["lr"]
-            if group['kind'] == 'adamw':
-                group["initial_wd"] = group["weight_decay"]
         return optimizer
 
     def forward(self, idx, targets=None, reduction='mean'):
@@ -606,8 +604,6 @@ while True:
         if group['kind'] == 'muon':
             group["momentum"] = muon_momentum
             group["weight_decay"] = muon_weight_decay
-        elif group['kind'] == 'adamw' and group.get('initial_wd') is not None:
-            group["weight_decay"] = group["initial_wd"] * (1 - progress)
     optimizer.step()
     model.zero_grad(set_to_none=True)
 
