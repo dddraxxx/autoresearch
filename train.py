@@ -304,8 +304,7 @@ class GPT(nn.Module):
         x = norm(x)
 
         softcap = 13
-        logits = self.lm_head(x)
-        logits = logits.float()
+        logits = F.linear(x.float(), self.lm_head.weight.float())
         logits = softcap * torch.tanh(logits / softcap)
 
         if targets is not None:
