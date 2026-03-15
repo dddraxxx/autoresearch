@@ -543,6 +543,12 @@ model = torch.compile(model, dynamic=False, mode='max-autotune')
 if world_size > 1:
     model = DDP(model, device_ids=[local_rank], gradient_as_bucket_view=True)
 
+# EMA of model weights for evaluation
+EMA_DECAY = 0.999
+raw_model_ref = model.module if world_size > 1 else model
+raw_model_ref = raw_model_ref._orig_mod if hasattr(raw_model_ref, '_orig_mod') else raw_model_ref
+ema_params = {name: p.data.clone() for name, p in raw_model_ref.named_parameters()}
+
 # Each rank gets its own dataloader (different data via buffer randomness)
 train_loader = make_dataloader(tokenizer, DEVICE_BATCH_SIZE, MAX_SEQ_LEN, "train")
 x, y, epoch = next(train_loader)  # prefetch first batch
@@ -606,6 +612,11 @@ while True:
             group["weight_decay"] = muon_weight_decay
     optimizer.step()
     model.zero_grad(set_to_none=True)
+
+    # Update EMA
+    with torch.no_grad():
+        for name, p in raw_model_ref.named_parameters():
+            ema_params[name].lerp_(p.data, 1 - EMA_DECAY)
 
     train_loss_f = train_loss.item()
 
@@ -677,6 +688,11 @@ if not is_master:
 # Unwrap torch.compile for eval
 if hasattr(raw_model, '_orig_mod'):
     raw_model = raw_model._orig_mod
+
+# Swap in EMA weights for evaluation
+with torch.no_grad():
+    for name, p in raw_model.named_parameters():
+        p.data.copy_(ema_params[name])
 
 raw_model.eval()
 with autocast_ctx:
