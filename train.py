@@ -543,6 +543,13 @@ model = torch.compile(model, dynamic=False, mode='max-autotune')
 if world_size > 1:
     model = DDP(model, device_ids=[local_rank], gradient_as_bucket_view=True)
 
+# EMA of model weights for evaluation
+EMA_DECAY = 0.99
+EMA_START_STEP = 100
+raw_model_ref = model.module if world_size > 1 else model
+raw_model_ref = raw_model_ref._orig_mod if hasattr(raw_model_ref, '_orig_mod') else raw_model_ref
+ema_params = None  # lazily initialized at EMA_START_STEP
+
 # Each rank gets its own dataloader (different data via buffer randomness)
 train_loader = make_dataloader(tokenizer, DEVICE_BATCH_SIZE, MAX_SEQ_LEN, "train")
 x, y, epoch = next(train_loader)  # prefetch first batch
@@ -606,6 +613,14 @@ while True:
             group["weight_decay"] = muon_weight_decay
     optimizer.step()
     model.zero_grad(set_to_none=True)
+
+    # Update EMA (start after warmup period)
+    with torch.no_grad():
+        if step == EMA_START_STEP:
+            ema_params = {name: p.data.clone() for name, p in raw_model_ref.named_parameters()}
+        elif step > EMA_START_STEP and ema_params is not None:
+            for name, p in raw_model_ref.named_parameters():
+                ema_params[name].lerp_(p.data, 1 - EMA_DECAY)
 
     train_loss_f = train_loss.item()
 
@@ -677,6 +692,13 @@ if not is_master:
 # Unwrap torch.compile for eval
 if hasattr(raw_model, '_orig_mod'):
     raw_model = raw_model._orig_mod
+
+# Swap in EMA weights for evaluation if available
+if ema_params is not None:
+    with torch.no_grad():
+        for name, p in raw_model.named_parameters():
+            if name in ema_params:
+                p.data.copy_(ema_params[name])
 
 raw_model.eval()
 with autocast_ctx:
