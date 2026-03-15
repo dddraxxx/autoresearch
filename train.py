@@ -567,6 +567,10 @@ def get_muon_momentum(step):
     frac = min(step / 200, 1)
     return (1 - frac) * 0.85 + frac * 0.92
 
+def get_muon_beta2(step):
+    frac = min(step / 200, 1)
+    return (1 - frac) * 0.80 + frac * 0.90
+
 def get_weight_decay(progress):
     return WEIGHT_DECAY * (1 - progress)
 
@@ -604,6 +608,7 @@ while True:
         if group['kind'] == 'muon':
             group["momentum"] = muon_momentum
             group["weight_decay"] = muon_weight_decay
+            group["beta2"] = get_muon_beta2(step)
     optimizer.step()
     model.zero_grad(set_to_none=True)
 
