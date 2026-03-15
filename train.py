@@ -107,7 +107,7 @@ class CausalSelfAttention(nn.Module):
         if ve is not None:
             ve = ve.view(B, T, self.n_kv_head, self.head_dim)
             gate = 2 * torch.sigmoid(self.ve_gate(x[..., :self.ve_gate_channels]))
-            v = v + gate.unsqueeze(-1) * ve
+            v = v + gate.unsqueeze(-1) * norm(ve)
 
         cos, sin = cos_sin
         q, k = norm(q), norm(k)
