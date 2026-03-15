@@ -568,7 +568,7 @@ def get_muon_momentum(step):
     return (1 - frac) * 0.85 + frac * 0.92
 
 def get_weight_decay(progress):
-    return WEIGHT_DECAY * (1 - progress)
+    return WEIGHT_DECAY * (1 - 0.5 * progress)
 
 # ---------------------------------------------------------------------------
 # Training loop
