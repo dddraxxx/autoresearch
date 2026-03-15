@@ -4,7 +4,6 @@ Cherry-picked and simplified from nanochat.
 Usage: uv run torchrun --nproc_per_node=8 train.py
 """
 
-import math
 import os
 os.environ["PYTORCH_ALLOC_CONF"] = "expandable_segments:True"
 os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
