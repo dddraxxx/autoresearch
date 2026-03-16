@@ -460,7 +460,7 @@ WINDOW_PATTERN = "SL"   # sliding window pattern: L=full, S=short context
 
 # Optimization
 TOTAL_BATCH_SIZE = 2**20 # ~1M tokens per optimizer step (scaled up for 8 GPUs)
-EMBEDDING_LR = 0.89     # learning rate for token embeddings (Adam)
+EMBEDDING_LR = 0.90     # learning rate for token embeddings (Adam)
 UNEMBEDDING_LR = 0.008  # learning rate for lm_head (Adam)
 MATRIX_LR = 0.045       # learning rate for matrix parameters (Muon)
 SCALAR_LR = 1.0         # learning rate for per-layer scalars (Adam)
@@ -563,14 +563,9 @@ def get_lr_multiplier(progress):
         cooldown = (1.0 - progress) / WARMDOWN_RATIO
         return cooldown * 1.0 + (1 - cooldown) * FINAL_LR_FRAC
 
-def get_muon_momentum(step, progress=0.0):
+def get_muon_momentum(step):
     frac = min(step / 200, 1)
-    base_momentum = (1 - frac) * 0.85 + frac * 0.92
-    # Decay momentum in last 20% of training: 0.92 -> 0.80
-    if progress > 0.8:
-        decay_frac = (progress - 0.8) / 0.2
-        base_momentum = base_momentum * (1 - decay_frac) + 0.80 * decay_frac
-    return base_momentum
+    return (1 - frac) * 0.85 + frac * 0.92
 
 def get_weight_decay(progress):
     return WEIGHT_DECAY * (1 - progress)
@@ -602,7 +597,7 @@ while True:
     # Progress and schedules
     progress = min(total_training_time / TIME_BUDGET, 1.0)
     lrm = get_lr_multiplier(progress)
-    muon_momentum = get_muon_momentum(step, progress)
+    muon_momentum = get_muon_momentum(step)
     muon_weight_decay = get_weight_decay(progress)
     for group in optimizer.param_groups:
         group["lr"] = group["initial_lr"] * lrm
