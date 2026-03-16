@@ -560,8 +560,10 @@ def get_lr_multiplier(progress):
     elif progress < 1.0 - WARMDOWN_RATIO:
         return 1.0
     else:
-        cooldown = (1.0 - progress) / WARMDOWN_RATIO
-        return cooldown * 1.0 + (1 - cooldown) * FINAL_LR_FRAC
+        import math
+        cooldown = (1.0 - progress) / WARMDOWN_RATIO  # goes from 1 to 0
+        cos_cooldown = 0.5 * (1 + math.cos(math.pi * (1 - cooldown)))  # cosine from 1 to 0
+        return cos_cooldown * 1.0 + (1 - cos_cooldown) * FINAL_LR_FRAC
 
 def get_muon_momentum(step):
     frac = min(step / 200, 1)
