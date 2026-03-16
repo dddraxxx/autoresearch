@@ -568,7 +568,8 @@ def get_muon_momentum(step):
     return (1 - frac) * 0.85 + frac * 0.92
 
 def get_weight_decay(progress):
-    return WEIGHT_DECAY * (1 - progress)
+    warmup = min(progress / 0.2, 1.0)  # ramp up WD over first 20%
+    return WEIGHT_DECAY * warmup * (1 - progress)
 
 # ---------------------------------------------------------------------------
 # Training loop
