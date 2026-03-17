@@ -564,8 +564,7 @@ def get_lr_multiplier(progress):
         return cooldown * 1.0 + (1 - cooldown) * FINAL_LR_FRAC
 
 def get_muon_momentum(step):
-    frac = min(step / 200, 1)
-    return (1 - frac) * 0.85 + frac * 0.92
+    return 0.85
 
 def get_weight_decay(progress):
     return WEIGHT_DECAY * (1 - progress)
