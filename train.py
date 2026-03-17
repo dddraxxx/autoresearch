@@ -282,7 +282,7 @@ class GPT(nn.Module):
             group_params = [p for p in matrix_params if p.shape == shape]
             param_groups.append(dict(
                 kind='muon', params=group_params, lr=matrix_lr,
-                momentum=0.80, ns_steps=5, beta2=0.92, weight_decay=weight_decay,
+                momentum=0.80, ns_steps=5, beta2=0.90, weight_decay=weight_decay,
             ))
         optimizer = MuonAdamW(param_groups)
         for group in optimizer.param_groups:
@@ -462,7 +462,7 @@ WINDOW_PATTERN = "SL"   # sliding window pattern: L=full, S=short context
 TOTAL_BATCH_SIZE = 2**20 # ~1M tokens per optimizer step (scaled up for 8 GPUs)
 EMBEDDING_LR = 0.90     # learning rate for token embeddings (Adam)
 UNEMBEDDING_LR = 0.008  # learning rate for lm_head (Adam)
-MATRIX_LR = 0.043       # learning rate for matrix parameters (Muon)
+MATRIX_LR = 0.045       # learning rate for matrix parameters (Muon)
 SCALAR_LR = 1.0         # learning rate for per-layer scalars (Adam)
 WEIGHT_DECAY = 0.16     # cautious weight decay for Muon
 ADAM_BETAS = (0.85, 0.98) # Adam beta1, beta2
