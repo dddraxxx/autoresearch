@@ -564,10 +564,7 @@ def get_lr_multiplier(progress):
         return cooldown * 1.0 + (1 - cooldown) * FINAL_LR_FRAC
 
 def get_muon_momentum(step):
-    import math
     frac = min(step / 200, 1)
-    # cosine warmup: start slow, accelerate at end
-    frac = 0.5 * (1 - math.cos(math.pi * frac))
     return (1 - frac) * 0.85 + frac * 0.92
 
 def get_weight_decay(progress):
