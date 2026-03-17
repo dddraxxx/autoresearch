@@ -282,7 +282,7 @@ class GPT(nn.Module):
             group_params = [p for p in matrix_params if p.shape == shape]
             param_groups.append(dict(
                 kind='muon', params=group_params, lr=matrix_lr,
-                momentum=0.78, ns_steps=5, beta2=0.90, weight_decay=weight_decay,
+                momentum=0.80, ns_steps=5, beta2=0.90, weight_decay=weight_decay,
             ))
         optimizer = MuonAdamW(param_groups)
         for group in optimizer.param_groups:
@@ -565,7 +565,7 @@ def get_lr_multiplier(progress):
 
 def get_muon_momentum(step):
     frac = min(step / 200, 1)
-    return (1 - frac) * 0.83 + frac * 0.90
+    return (1 - frac) * 0.85 + frac * 0.92
 
 def get_weight_decay(progress):
     return WEIGHT_DECAY * (1 - progress)
