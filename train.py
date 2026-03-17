@@ -271,11 +271,10 @@ class GPT(nn.Module):
         dmodel_lr_scale = (model_dim / 768) ** -0.5
         if is_master:
             print(f"Scaling AdamW LRs by 1/sqrt({model_dim}/768) = {dmodel_lr_scale:.6f}")
-        embed_betas = (adam_betas[0], 0.95)
         param_groups = [
-            dict(kind='adamw', params=lm_head_params, lr=unembedding_lr * dmodel_lr_scale, betas=embed_betas, eps=1e-10, weight_decay=0.003),
-            dict(kind='adamw', params=embedding_params, lr=embedding_lr * dmodel_lr_scale, betas=embed_betas, eps=1e-10, weight_decay=0.003),
-            dict(kind='adamw', params=value_embeds_params, lr=embedding_lr * dmodel_lr_scale, betas=embed_betas, eps=1e-10, weight_decay=0.003),
+            dict(kind='adamw', params=lm_head_params, lr=unembedding_lr * dmodel_lr_scale, betas=adam_betas, eps=1e-10, weight_decay=0.003),
+            dict(kind='adamw', params=embedding_params, lr=embedding_lr * dmodel_lr_scale, betas=adam_betas, eps=1e-10, weight_decay=0.003),
+            dict(kind='adamw', params=value_embeds_params, lr=embedding_lr * dmodel_lr_scale, betas=adam_betas, eps=1e-10, weight_decay=0.003),
             dict(kind='adamw', params=resid_params, lr=scalar_lr * 0.006, betas=adam_betas, eps=1e-10, weight_decay=0.001),
             dict(kind='adamw', params=x0_params, lr=scalar_lr, betas=(0.85, 0.98), eps=1e-10, weight_decay=0.0),
         ]
@@ -463,7 +462,7 @@ WINDOW_PATTERN = "SL"   # sliding window pattern: L=full, S=short context
 TOTAL_BATCH_SIZE = 2**20 # ~1M tokens per optimizer step (scaled up for 8 GPUs)
 EMBEDDING_LR = 0.90     # learning rate for token embeddings (Adam)
 UNEMBEDDING_LR = 0.008  # learning rate for lm_head (Adam)
-MATRIX_LR = 0.043       # learning rate for matrix parameters (Muon)
+MATRIX_LR = 0.045       # learning rate for matrix parameters (Muon)
 SCALAR_LR = 1.0         # learning rate for per-layer scalars (Adam)
 WEIGHT_DECAY = 0.16     # cautious weight decay for Muon
 ADAM_BETAS = (0.85, 0.98) # Adam beta1, beta2
