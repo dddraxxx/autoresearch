@@ -1,0 +1,101 @@
+commit	val_bpb	memory_gb	status	description
+068d93d	1.110500	44.0	keep	baseline
+6680ec8	1.155309	66.4	discard	increase depth from 8 to 10
+1d258d0	1.108632	44.0	keep	increase LRs (matrix 0.06 embedding 0.8 unembedding 0.006)
+d7d8911	1.135433	44.0	discard	increase total batch size from 2^19 to 2^20
+031bb76	1.045497	43.8	keep	reduce total batch size from 2^19 to 2^18
+7579ac2	1.043133	22.1	keep	reduce total batch to 2^17 and device batch to 64
+20a3e99	1.056636	11.3	discard	reduce total batch to 2^16 and device batch to 32
+81dbb96	1.046516	22.1	discard	add 5% warmup ratio
+93c597f	1.045702	22.1	discard	switch window pattern from SSSL to L (all full attention)
+d8a231b	1.048701	22.1	discard	push LRs higher (matrix 0.08 embedding 1.0 unembedding 0.008)
+9be64f9	1.040793	22.1	keep	increase warmdown ratio from 0.5 to 0.7
+80b74f4	1.039944	22.1	keep	increase warmdown ratio from 0.7 to 0.85
+5087c6f	1.038593	22.1	keep	warmdown ratio 1.0 (full cooldown schedule)
+3d72487	1.039058	22.4	discard	replace ReLU^2 MLP with SwiGLU
+38f38af	1.040787	22.1	discard	increase weight decay from 0.2 to 0.4
+0da9115	1.045201	22.1	discard	remove weight decay (0.2 -> 0.0)
+eed95da	1.048117	32.4	discard	increase aspect ratio from 64 to 96 (wider model)
+a5547cd	1.042718	22.1	discard	increase logit softcap from 15 to 30
+d738151	1.045585	17.1	discard	reduce aspect ratio from 64 to 48 (narrower model)
+78b45d9	1.053821	39.7	discard	deeper narrower (depth 12 aspect 43 ~512 dim)
+02b0831	1.041632	22.1	discard	set final LR fraction to 0.1
+7bf0431	1.038580	22.1	keep	increase Adam beta1 from 0.8 to 0.9
+e01d245	1.052262	13.3	discard	reduce depth from 8 to 6
+3aad939	1.046996	22.2	discard	reduce HEAD_DIM from 128 to 64 (more heads)
+ad2bf55	1.046824	22.1	discard	reduce Muon NS steps from 5 to 3
+040120b	1.039969	22.1	discard	increase embedding LR from 0.8 to 1.2
+2969606	1.045573	22.1	discard	cosine warmdown schedule instead of linear
+e0f32f5	1.038205	22.1	keep	increase scalar LR from 0.5 to 1.0
+d67d3db	1.040947	22.1	discard	increase scalar LR from 1.0 to 2.0
+23f21b7	1.038888	22.1	discard	increase x0_lambdas init from 0.1 to 0.2
+0996228	1.041524	22.1	discard	reduce matrix LR from 0.06 to 0.05
+78205e5	1.373370	26.1	discard	add label smoothing 0.1
+46b72e6	1.046282	22.1	discard	remove logit softcap (no tanh capping)
+05ac12f	1.038758	22.1	discard	reduce softcap from 15 to 10
+1e5800c	1.039366	22.1	discard	reduce weight decay from 0.2 to 0.1
+e407ec8	1.039035	22.1	discard	constant Muon momentum 0.95 (remove warmup)
+ef441d0	1.038301	22.1	discard	add gradient clipping (max norm 1.0)
+06ee5a4	1.039006	22.1	discard	increase matrix LR from 0.06 to 0.07
+79286c4	1.038150	26.2	keep	increase MLP hidden size from 4x to 6x
+f687f26	1.044325	30.3	discard	increase MLP hidden size from 6x to 8x
+796026a	1.038192	24.2	discard	try MLP hidden size 5x (between 4x and 6x)
+d8b763d	3.215849	26.2	discard	weight tying (share embedding and unembedding)
+32067a5	1.041838	24.4	discard	use GQA (n_kv_head = n_head // 2)
+646ab43	1.040755	26.2	discard	increase unembedding LR from 0.006 to 0.01
+b16eed7	1.054044	36.2	discard	increase depth from 8 to 9
+5c17487	1.044026	26.8	discard	VE on every layer instead of alternating
+c213b79	1.052158	25.6	discard	remove all value embeddings
+913468d	1.040256	26.2	discard	increase VE gate channels from 32 to 64
+e79fefe	1.043352	26.2	discard	try seed 137 instead of 42
+88c3fbb	1.038390	26.2	discard	change Adam beta2 from 0.95 to 0.99
+5b91916	1.044753	26.2	discard	constant weight decay (remove decay schedule)
+2b58736	1.044453	26.2	discard	increase lm_head init std from 0.001 to 0.01
+6a5ee49	1.046876	25.3	discard	remove x0 residual connection
+f5a6f2a	1.039194	26.2	discard	Muon beta2 from 0.95 to 0.99
+398de79	1.086544	26.2	discard	add post-norm after each sublayer
+bdf7739	1.055149	26.2	discard	use GELU instead of ReLU^2 in MLP
+589cf89	1.038788	26.2	discard	increase Muon momentum warmup from 300 to 600 steps
+817b883	1.047751	26.2	discard	remove cautious weight decay mask in Muon
+55632a0	1.040373	26.2	discard	reduce embedding LR from 0.8 to 0.6
+c34e38f	1.041880	26.2	discard	increase weight decay from 0.2 to 0.3
+f71a38d	1.044162	28.2	discard	try MLP hidden size 7x
+958786b	1.040731	26.2	discard	reduce wte init std from 1.0 to 0.5
+2476a22	1.040535	26.2	discard	increase RoPE base from 10000 to 50000
+34a8495	1.040206	26.2	discard	increase softcap from 15 to 20
+79616d0	1.037632	26.2	keep	reduce softcap from 15 to 12
+5c7e441	1.039446	26.2	discard	reduce softcap from 12 to 9
+61995ec	1.037880	26.2	discard	try softcap 11
+03eb79f	1.037418	26.2	keep	try softcap 13
+0901ea3	1.038175	26.2	discard	try softcap 14
+881d0f0	1.036571	26.2	keep	add small weight decay (0.01) to embedding params
+69d5e52	1.039879	26.2	discard	increase embedding weight decay from 0.01 to 0.02
+d0dc0f4	1.034877	26.2	keep	try embedding weight decay 0.005
+832dd9c	1.035062	26.2	discard	try embedding weight decay 0.003
+5517cb3	1.035580	26.2	discard	try embedding weight decay 0.007
+8c391e4	1.040351	26.2	discard	reduce Muon NS steps from 5 to 4
+44cb81b	1.034811	26.2	keep	reduce Muon momentum from 0.95 to 0.90
+7127703	1.034753	26.2	keep	reduce Muon momentum from 0.90 to 0.85
+cdebbb5	1.034500	26.2	keep	reduce Muon momentum from 0.85 to 0.80
+da5fda7	1.034808	26.2	discard	reduce Muon momentum from 0.80 to 0.75
+aa24d15	1.034625	26.2	discard	reduce Muon beta2 from 0.95 to 0.90
+fba28c5	1.039213	26.2	discard	fix momentum warmup to match reduced momentum (0.65->0.80)
+def8c14	1.035994	26.2	discard	lower Muon momentum schedule from 0.85-0.95 to 0.75-0.85
+46429d9	1.034711	26.2	discard	reduce Muon momentum warmup from 300 to 150 steps
+75db4ea	1.034875	26.2	discard	add small weight decay (0.01) to x0_lambdas params
+865c5f9	1.040673	26.2	discard	increase resid_lambdas LR from 0.01 to 0.1
+b9b4fd2	1.035766	26.2	discard	change AdamW LR scaling exponent from -0.5 to -0.25
+5c993f3	1.036574	26.2	discard	sqrt weight decay schedule instead of linear
+5807a30	1.034958	26.2	discard	reduce short window size from seq_len//2 to seq_len//4
+c0da0d7	1.036130	26.2	discard	add z-loss (1e-4) for logit norm regularization
+83a6e75	1.037536	26.2	discard	reduce x0_lambdas init from 0.1 to 0.05
+84b784a	1.036158	26.2	discard	init c_proj weights with small nonzero std instead of zeros
+2ef98a4	1.036030	26.2	discard	increase wte init std from 1.0 to 2.0
+6003b96	1.036708	26.2	discard	decay Muon momentum from 0.95 to 0.5 in final 30% of training
+c7b053e	1.053812	24.2	discard	remove QK-norm from attention
+14c5e9c	1.035135	26.2	discard	apply norm to x0 in residual connection
+ba57a0a	1.036681	26.2	discard	increase VE gate channels from 32 to 48
+c209407	1.035023	26.2	discard	reduce VE gate channels from 32 to 16
+fb928ad	1.035523	26.2	discard	change embedding Adam beta2 from 0.95 to 0.99
+5d866ee	1.036506	26.2	discard	increase matrix LR from 0.06 to 0.065
+e8f6151	1.033698	26.2	keep	reduce matrix LR from 0.06 to 0.055
